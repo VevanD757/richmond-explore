@@ -16,6 +16,11 @@ A mobile-first web app for **Richmond, BC**: find opportunities on a live satell
 - **Event requests** (the **+** button → Create an event): anyone can submit an event. It stays off the map until City staff approve it.
 - **Staff portal** (`/staff`, passcode protected): staff approve events, request changes or decline them, and update report statuses. Notes they add show up in the person's app.
 - **Activity / Quests / Profile:** status updates, your reports, area safety, your event requests, XP and badges.
+- **5 languages:** English, 简体中文, 繁體中文, ਪੰਜਾਬੀ (Punjabi) and Tagalog. Switch with the language button on the map, the language bar at the bottom of every page, the ⋮ menu or Profile. The app picks a starting language from the phone's settings. All buttons, forms, report questions, dates and times are translated. In Chinese, every listing title and description is translated too.
+- **Chinese-friendly 中文友好 filter:**
+  - 189 real Richmond places from OpenStreetMap: restaurants serving Chinese cuisine, places with Chinese-language names, Taiwanese-style bubble tea, Asian supermarkets, shopping centres such as Aberdeen Centre (時代坊) and Parker Place (百家店), and the Chinese Cultural Centre.
+  - Activities with Mandarin or Cantonese support: language exchanges, xiangqi (Chinese chess), calligraphy, square dancing, Mandarin storytime, Chinese-language resume help and more.
+  - Each place shows why it's listed. Languages spoken by staff are not verified, and the app says so.
 - **Installable PWA.**
 
 ## Architecture
@@ -29,6 +34,22 @@ A mobile-first web app for **Richmond, BC**: find opportunities on a live satell
 - Environment variables:
   - `BLOB_READ_WRITE_TOKEN`: added automatically when the Blob store is connected.
   - `STAFF_PASSCODE`: the passcode for the staff portal.
+
+## Translations
+
+- UI strings live in `i18n/ui.tsv`, with one row per English string and columns for 简体中文, Punjabi and Tagalog.
+- Chinese listing translations live in `i18n/content_zh.tsv` (hand-written listings) and `i18n/gen_zh.tsv` (generated listings).
+- 繁體中文 is generated from 简体中文 with OpenCC, using Hong Kong conventions.
+- To rebuild after editing:
+
+  ```bash
+  pip install opencc-python-reimplemented
+  python3 tools/build_zh_places.py      # Chinese-friendly places  -> js/places-zh.js
+  python3 tools/build_places.py         # events at real places    -> js/places-data.js
+  node tools/extract_keys.js            # list every UI string     -> i18n/keys.json
+  python3 tools/build_i18n.py           # dictionaries             -> js/i18n.js, js/content-zh.js (fails if a string is untranslated)
+  ```
+- Machine-assisted translations. A native-speaker review is recommended, especially for Punjabi and Tagalog.
 
 ## Notes
 

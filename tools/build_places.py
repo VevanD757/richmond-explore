@@ -18,6 +18,40 @@ NPEOPLE = 16
 
 raw = json.load(open(os.path.join(ROOT, 'data', 'osm-places.json')))
 
+# ---- Chinese translations (Traditional is generated from Simplified with OpenCC, Hong Kong style) ----
+import opencc
+S2T = opencc.OpenCC('s2hk')
+ZH = {}
+for line in open(os.path.join(ROOT, 'i18n', 'gen_zh.tsv'), encoding='utf-8'):
+    if line.startswith('#') or '\t' not in line: continue
+    en, zh = line.rstrip('\n').split('\t')[:2]; ZH[en] = zh
+SUFFIX = [
+    (r' We meet at (.+) — look for the group at the study tables on the main floor\. Free to join\.', '我们在{P}见面——请到一楼自习区找我们。免费参加。'),
+    (r' We meet at (.+) — look for the group at the big table at the back\. Free to join — please grab a drink to support the café\.', '我们在{P}见面——请到最里面的大桌子找我们。免费参加，请顺便点杯饮品支持咖啡馆。'),
+    (r' Free at (.+)\. Drop in, no registration needed\.', '地点：{P}。免费，无需报名，随到随学。'),
+    (r' Based at (.+)\. Sample listing — check the City of Richmond careers page for current openings\.', '工作地点：{P}。此为示例职位——最新职位请查看列治文市政府招聘网页。'),
+    (r' Free at (.+)\.', '地点：{P}，免费参加。'),
+    (r' Meeting at (.+)\.', '地点：{P}。'),
+    (r' Meet at (.+)\.', '集合地点：{P}。'),
+    (r' At (.+)\.', '地点：{P}。'),
+]
+MISSING = set()
+def zh_of(title, desc):
+    tz = ZH.get(title)
+    blurb = max((k for k in ZH if desc.startswith(k)), key=len, default=None)
+    if not tz: MISSING.add(title)
+    if not blurb: MISSING.add(desc[:60]); return None
+    rest, dz = desc[len(blurb):], ZH[blurb]
+    if rest:
+        for rx, tpl in SUFFIX:
+            m = re.fullmatch(rx, rest)
+            if m: dz += tpl.replace('{P}', m.group(1)); break
+        else: MISSING.add('suffix: ' + rest)
+    if not tz: return None
+    return {'zh-Hans': {'title': tz, 'desc': dz}, 'zh-Hant': {'title': S2T.convert(tz), 'desc': S2T.convert(dz)}}
+ZH_RX = re.compile(r'Mandarin|Cantonese|Mahjong|Karaoke|Tai Chi|HSK|Chinese|Xiangqi|Qigong|Dumpling|Lantern|Erhu|Calligraphy|Square Danc', re.I)
+
+
 def ok(p):
     a = p['addr']
     return p['name'] and a.get('city') == 'Richmond' and B['s'] < p['lat'] < B['n'] and B['w'] < p['lng'] < B['e']
@@ -81,7 +115,7 @@ def where(p):
     s = street(p)
     return pname(p) + (f', {s}' if s else '')
 
-def add(cat, icon, title, p, desc, *, wd=None, d=None, s='18:00', e='20:00', xp=None, gold=None, going=None, by=None, pay=None, dateLabel=None, byName=None):
+def add(cat, icon, title, p, desc, *, wd=None, d=None, s='18:00', e='20:00', xp=None, gold=None, going=None, by=None, pay=None, dateLabel=None, byName=None, zh=False, tr=None):
     o = dict(id=f'p{len(out) + 1}', cat=cat, icon=icon, title=title, place=where(p), hood=hood(p),
              lat=round(p['lat'], 5), lng=round(p['lng'], 5), s=s, e=e,
              xp=xp or rnd.choice([40, 50, 60, 70, 80]), gold=gold or rnd.choice([20, 25, 30, 35, 40]),
@@ -92,6 +126,9 @@ def add(cat, icon, title, p, desc, *, wd=None, d=None, s='18:00', e='20:00', xp=
     else: o['by'] = by if by is not None else rnd.randrange(NPEOPLE)
     if pay: o['pay'] = pay
     if dateLabel: o['dateLabel'] = dateLabel
+    if zh or ZH_RX.search(title) or re.search(r'Chinese Cultural Centre|Aberdeen|Yaohan|Parker Place', o['place']): o['zh'] = True
+    trz = zh_of(title, desc) if not tr else tr
+    if trz: o['tr'] = trz
     out.append(o)
 
 # ---------------- study groups (cafés + libraries) ----------------
@@ -286,6 +323,46 @@ for p in bykind.get('arts', []):
         icon, t, blurb = ARTS[k]
         add('arts', icon, t, p, f'{blurb} At {pname(p)}.', d=rnd.randint(1, 20), s=rnd.choice(['11:00', '13:00', '14:00']), e=rnd.choice(['15:00', '16:00']))
 
+# ---------------- Chinese-friendly activities (Mandarin / Cantonese) ----------------
+ZP = [json.loads(r) for r in re.findall(r'\{.*\}', open(os.path.join(ROOT, 'js', 'places-zh.js'), encoding='utf-8').read())]
+def zp(kinds):
+    c = [z for z in ZP if z['kind'] in kinds]
+    z = rnd.choice(c)
+    return {'name': z['name'] + (f" {z['nameZh']}" if z.get('nameZh') else ''), 'lat': z['lat'], 'lng': z['lng'], 'addr': {'road': '', 'city': 'Richmond'}, 'type': z['kind'], 'term': ''}
+ccc = [p for p in ccs if 'Chinese Cultural' in p['name']] or ccs
+CN = [
+    ('events', 'coffee', 'Mandarin-speaking Newcomers Meetup', 'For newcomers who speak Mandarin: settle-in tips, local services and new friends. Conversation in Mandarin and English.', '普通话新移民交流会', '为讲普通话的新移民而设：分享安顿经验、本地服务资讯，结交新朋友。以普通话和英语交流。', 'tea', 6, '14:00', '16:00'),
+    ('seniors', 'tea', 'Cantonese Seniors Tea Gathering', 'Yum cha–style chat for Cantonese-speaking seniors. Volunteers help with forms and phone questions.', '粤语长者茶聚', '为讲粤语的长者而设的饮茶聊天聚会。义工可协助填写表格和解答手机问题。', 'restaurant', 2, '10:00', '12:00'),
+    ('events', 'chess', 'Chinese Chess (Xiangqi) Club', 'Friendly xiangqi games for all levels. Boards provided; Mandarin, Cantonese and English spoken.', '中国象棋俱乐部', '友谊象棋对弈，欢迎各种水平。提供棋盘，普通话、粤语、英语均可交流。', 'ccc', 5, '13:00', '16:00'),
+    ('arts', 'paintbrush', 'Chinese Calligraphy Workshop', 'Learn brush basics and write your first characters. Materials provided. Taught in Mandarin with English help.', '中国书法工作坊', '学习毛笔基础，写下你的第一个汉字。提供材料。以普通话授课，并有英语协助。', 'ccc', 6, '10:00', '12:00'),
+    ('seniors', 'music', 'Square Dancing in the Park', 'Upbeat group dance in the open air — just follow along. Instructions in Mandarin.', '公园广场舞', '户外欢乐集体舞——跟着跳就行。普通话教学。', 'park', 1, '18:30', '19:30'),
+    ('youth', 'teddy', 'Mandarin Storytime', 'Stories, songs and rhymes in Mandarin for ages 2–6 with a caregiver.', '普通话故事时间', '为2至6岁儿童及家长而设的普通话故事、儿歌和童谣。', 'library', 6, '10:30', '11:15'),
+    ('jobs', 'memo', 'Chinese-language Resume Clinic', 'Resume and job-search help in Mandarin or Cantonese for newcomers.', '中文简历辅导', '为新移民提供普通话或粤语的简历及求职辅导。', 'library', 3, '14:00', '16:00'),
+    ('study', 'memo', 'Mandarin-speaking ICBC Test Study Group', 'Prepare for the ICBC knowledge test together, explained in Mandarin.', '普通话驾照笔试学习小组', '一起准备ICBC驾照笔试，用普通话讲解。', 'tea', 0, '14:00', '16:00'),
+    ('study', 'pencil', 'Cantonese–English Homework Help for Parents', 'Help parents understand school notices, report cards and homework. In Cantonese and English.', '家长功课及校务粤英辅导', '帮助家长理解学校通知、成绩单和功课。以粤语及英语进行。', 'library', 4, '18:00', '19:30'),
+    ('arts', 'music', 'Erhu & Chinese Music Circle', 'Play or listen to erhu, guzheng and pipa. Beginners welcome.', '二胡与中乐雅集', '演奏或欣赏二胡、古筝和琵琶。欢迎初学者。', 'ccc', 0, '14:00', '16:00'),
+    ('events', 'cooking', 'Dumpling-making Workshop', 'Fold dumplings together and share a meal. Recipes in Chinese and English.', '包饺子工作坊', '一起包饺子、一起享用。提供中英文食谱。', 'cc', None, '17:30', '19:30'),
+    ('events', 'sparkles', 'Lantern & Paper-cutting Craft Afternoon', 'Make paper lanterns and try Chinese paper-cutting. Family-friendly.', '灯笼与剪纸手工下午', '制作纸灯笼，体验中国剪纸。适合全家参与。', 'library', None, '13:30', '15:30'),
+    ('sports', 'badminton', 'Mandarin-speaking Badminton Social', 'Weekly doubles for Mandarin speakers and friends. All levels.', '普通话羽毛球交流', '每周双打，欢迎讲普通话的朋友。各种水平均可。', 'cc', 3, '19:30', '21:30'),
+    ('seniors', 'lotus', 'Qigong (Ba Duan Jin) Morning', 'Gentle Ba Duan Jin qigong. Instructions in Cantonese and Mandarin.', '晨练八段锦', '温和的八段锦气功。以粤语和普通话指导。', 'park', 2, '07:30', '08:30'),
+    ('volunteer', 'volunteer', 'Chinese-speaking Volunteer Interpreters Needed', 'Help Mandarin and Cantonese speakers at community events. Earn volunteer hours.', '招募中文义工翻译', '在社区活动中协助讲普通话和粤语的居民。可获得义工时数。', 'cc', None, '10:00', '14:00'),
+    ('study', 'laptop', 'Mandarin Coding Study Group', 'Learn Python together with explanations in Mandarin. Bring a laptop.', '普通话编程学习小组', '一起学习Python，用普通话讲解。请带手提电脑。', 'tea', 4, '19:00', '21:00'),
+    ('events', 'karaoke', 'Cantonese Karaoke Afternoon', 'Sing classic Cantopop with friends. Song books in Chinese and English.', '粤语卡拉OK下午', '和朋友一起唱经典粤语流行曲。提供中英文歌本。', 'ccc', 5, '14:00', '17:00'),
+    ('outdoors', 'park', 'Mandarin-speaking Hiking & Walking Group', 'Weekend walk along the dyke trails with friendly Mandarin-speaking walkers.', '普通话健行小组', '周末沿堤岸步道散步，同行的都是友善的普通话朋友。', 'park', 6, '09:00', '11:00'),
+]
+for cat, icon, t, blurb, tz, bz, where_, wd, s_, e_ in CN:
+    if where_ == 'ccc': p = rnd.choice(ccc)
+    elif where_ == 'cc': p = pick(ccs, 3)
+    elif where_ == 'library': p = rnd.choice(bykind.get('library', []))
+    elif where_ == 'park': p = pick(parks, 3)
+    else: p = zp([where_])
+    loc = pname(p) if 'addr' in p and p['addr'].get('city') == 'Richmond' and p.get('term') != '' else p['name']
+    desc = f'{blurb} At {loc}.'
+    trz = {'zh-Hans': {'title': tz, 'desc': f'{bz}地点：{loc}。'}, 'zh-Hant': {'title': S2T.convert(tz), 'desc': S2T.convert(f'{bz}地点：{loc}。')}}
+    kw = dict(wd=wd) if wd is not None else dict(d=rnd.randint(1, 18))
+    if cat == 'jobs': kw.update(pay='Free career support', dateLabel='Next session')
+    add(cat, icon, t, p, desc, s=s_, e=e_, zh=True, tr=trz, **kw)
+
 # nudge events that share a venue so their pins don't sit exactly on top of each other
 import math
 groups = {}
@@ -298,5 +375,6 @@ for (la, ln), g in groups.items():
 js = '/* GENERATED by tools/build_places.py — sample events at real Richmond places.\n   Places and coordinates: © OpenStreetMap contributors (ODbL). */\nRX.OPPS.push(\n' + ',\n'.join('  ' + json.dumps(o, ensure_ascii=False) for o in out) + '\n);\n'
 open(os.path.join(ROOT, 'js', 'places-data.js'), 'w').write(js)
 from collections import Counter
-print(len(out), 'events;', dict(Counter(o['cat'] for o in out)))
+print(len(out), 'events;', dict(Counter(o['cat'] for o in out)), '| zh:', sum(1 for o in out if o.get('zh')), '| translated:', sum(1 for o in out if o.get('tr')))
+if MISSING: print('MISSING translations:', *sorted(MISSING), sep='\n  ')
 print({k: len(v) for k, v in bykind.items()})
