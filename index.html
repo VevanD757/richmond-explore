@@ -52,6 +52,15 @@
   <!-- Report detail mini sheet -->
   <section class="sheet mini" id="reportInfoSheet" role="dialog"></section>
 
+  <!-- "+" chooser: report or create event -->
+  <section class="sheet mini" id="chooserSheet" role="dialog" aria-label="Create"></section>
+
+  <!-- Area safety score sheet -->
+  <section class="sheet mini" id="areaSheet" role="dialog" aria-label="Area safety"></section>
+
+  <!-- Event request form -->
+  <section class="sheet report" id="eventSheet" role="dialog" aria-label="Submit an event"></section>
+
   <!-- Quick report sheet -->
   <section class="sheet report" id="reportSheet" role="dialog" aria-label="Quick report"></section>
 
@@ -78,7 +87,7 @@
       <button class="tab" data-tab="quests"><span class="ti" data-i="quests"></span><span>Quests</span></button>
       <button class="tab" data-tab="profile"><span class="ti" data-i="profile"></span><span>Profile</span></button>
     </div>
-    <button class="glass round plus" id="plusBtn" aria-label="Quick report"><span class="ti" data-i="plus"></span></button>
+    <button class="glass round plus" id="plusBtn" aria-label="Report or create"><span class="ti" data-i="plus"></span></button>
   </nav>
 
   <div class="scrim" id="scrim"></div>
@@ -86,6 +95,7 @@
 
   <script src="/vendor/maplibre-gl.js"></script>
   <script src="/js/data.js"></script>
+  <script src="/js/areas.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

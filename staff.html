@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Staff Portal · Richmond Explore</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --green: #66b244; --ink: #121212; --muted: #737373; --bg: #f2f2f0; --line: #e8e8e5; --blue: #0081c6; --red: #e11d48; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Urbanist', system-ui, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; border: 0; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+    header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    header img { height: 40px; }
+    header h1 { font-size: 22px; margin: 0; font-weight: 800; }
+    header .sp { flex: 1; }
+    .btn { height: 40px; padding: 0 16px; border-radius: 20px; font-weight: 700; background: #fff; border: 1.5px solid var(--line); }
+    .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn.blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .btn.grey { background: #f5f5f5; }
+    .btn.link { background: none; border: 0; color: var(--red); padding: 0 6px; }
+    .btn:disabled { opacity: .5; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tabs button { height: 42px; padding: 0 18px; border-radius: 21px; background: #fff; font-weight: 700; border: 1.5px solid var(--line); }
+    .tabs button.on { background: #111; color: #fff; border-color: #111; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .pills button { height: 34px; padding: 0 14px; border-radius: 17px; background: #e7e7e4; font-weight: 700; font-size: 14px; }
+    .pills button.on { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .pills select { height: 34px; border-radius: 17px; border: 1.5px solid var(--line); padding: 0 10px; font-weight: 700; background: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+    .card { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.05); display: flex; flex-direction: column; gap: 10px; }
+    .card h3 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.2; }
+    .top { display: flex; align-items: center; gap: 10px; }
+    .top img { width: 34px; height: 34px; }
+    .top .sp { flex: 1; min-width: 0; }
+    .meta { font-size: 13.5px; color: #333; display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; }
+    .meta dt { color: var(--muted); font-weight: 600; }
+    .meta dd { margin: 0; font-weight: 600; word-break: break-word; }
+    .desc { font-size: 14px; line-height: 1.5; background: #f7f7f5; border-radius: 14px; padding: 10px 12px; white-space: pre-wrap; }
+    .status { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 12px; white-space: nowrap; }
+    .s-pending, .s-Received { background: #fff7ed; color: #c2410c; }
+    .s-approved, .s-Resolved { background: #ecfdf3; color: #15803d; }
+    .s-changes, .s-In.review, .s-In.progress { background: #eff6ff; color: #1d4ed8; }
+    .s-declined, .s-Closed { background: #f3f3f3; color: #555; }
+    textarea, .card select, .card input { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 14px; font-weight: 600; outline: none; }
+    textarea { min-height: 54px; resize: vertical; }
+    .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    a { color: var(--blue); font-weight: 700; }
+    .photo img { width: 100%; border-radius: 14px; max-height: 280px; object-fit: cover; }
+    .empty { text-align: center; color: var(--muted); padding: 50px 10px; font-weight: 600; }
+    .login { max-width: 380px; margin: 12vh auto; background: #fff; border-radius: 28px; padding: 28px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.08); }
+    .login img { height: 50px; margin-bottom: 10px; }
+    .login input { width: 100%; height: 50px; border-radius: 16px; border: 1.5px solid var(--line); padding: 0 14px; font-size: 16px; font-weight: 700; margin: 16px 0 10px; outline: none; text-align: center; }
+    .login .btn { width: 100%; height: 50px; border-radius: 25px; font-size: 16px; }
+    .err { color: var(--red); font-weight: 700; font-size: 14px; min-height: 20px; margin-top: 8px; }
+    .count { display: inline-block; min-width: 22px; height: 20px; border-radius: 10px; background: #ff5a1f; color: #fff; font-size: 11.5px; line-height: 20px; margin-left: 6px; padding: 0 6px; }
+    .note-in { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .flag { color: var(--red); font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const TYPES = { overdose: ['Overdose / Drug Use', 'syringe'], needles: ['Needles / Drug Debris', 'pill'], suspicious: ['Suspicious Activity', 'eyes'], vandalism: ['Vandalism / Graffiti', 'warning'], dumping: ['Illegal Dumping', 'dumping'], road: ['Road / Sidewalk Hazard', 'construction'], light: ['Streetlight Out', 'light'], noise: ['Noise', 'noise'], animal: ['Animal Issue', 'dog'], other: ['Something Else', 'megaphone'] };
+  const CATS = { events: 'Community event', volunteer: 'Volunteer', youth: 'Youth', sports: 'Sports', arts: 'Arts & culture', outdoors: 'Outdoors', seniors: 'Seniors' };
+  const CAT_ICON = { events: 'event', volunteer: 'volunteer', youth: 'learn', sports: 'sports', arts: 'arts', outdoors: 'park', seniors: 'heart' };
+  const EV = { pending: 'Pending review', approved: 'Approved', changes: 'Changes requested', declined: 'Declined' };
+  const RS = ['Received', 'In review', 'In progress', 'Resolved', 'Closed'];
+  const ago = (ts) => { const m = Math.round((Date.now() - ts) / 60000); if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 48) return h + ' hr ago'; return Math.round(h / 24) + ' days ago'; };
+  const fmtDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+  const fmtTime = (t) => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; };
+  const mapLink = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`;
+
+  let key = sessionStorage.getItem('rx-staff') || '';
+  let tab = 'events', evFilter = 'pending', repFilter = 'open', repType = '';
+  let events = [], reports = [];
+
+  async function api(q, body) {
+    const r = await fetch('/api/staff' + q, { method: body ? 'POST' : 'GET', headers: { 'x-staff-key': key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { logout(); throw new Error('Session expired'); }
+    if (!r.ok) throw new Error(j.error || 'Server error');
+    return j;
+  }
+  function logout() { key = ''; sessionStorage.removeItem('rx-staff'); renderLogin(); }
+
+  function renderLogin(err = '') {
+    $('#app').innerHTML = `<form class="login" id="lf"><img src="/assets/richmond-logo.png" alt="City of Richmond"><h2 style="margin:6px 0 4px">Staff portal</h2>
+      <div style="color:var(--muted);font-weight:600">Review event requests and incoming reports</div>
+      <input type="password" id="pw" placeholder="Staff passcode" autocomplete="current-password" autofocus>
+      <button class="btn green" type="submit">Sign in</button><div class="err">${esc(err)}</div></form>`;
+    $('#lf').onsubmit = async (e) => {
+      e.preventDefault(); key = $('#pw').value.trim();
+      try { await api('?kind=ping'); sessionStorage.setItem('rx-staff', key); load(); }
+      catch (er) { key = ''; renderLogin(er.message === 'Session expired' ? 'Wrong passcode' : er.message); }
+    };
+  }
+
+  async function load() {
+    renderShell('<div class="empty">Loading…</div>');
+    try { [events, reports] = await Promise.all([api('?kind=events'), api('?kind=reports')]); render(); }
+    catch (e) { if (key) renderShell(`<div class="empty">${esc(e.message)}</div>`); }
+  }
+  function renderShell(inner) {
+    const pend = events.filter((e) => e.status === 'pending').length, fresh = reports.filter((r) => r.status === 'Received').length;
+    $('#app').innerHTML = `<div class="wrap"><header><img src="/assets/richmond-logo.png" alt=""><h1>Staff portal</h1><span class="sp"></span>
+      <button class="btn" id="rf">Refresh</button><button class="btn" id="lo">Sign out</button></header>
+      <div class="tabs"><button data-t="events" class="${tab === 'events' ? 'on' : ''}">Event requests${pend ? `<span class="count">${pend}</span>` : ''}</button>
+      <button data-t="reports" class="${tab === 'reports' ? 'on' : ''}">Reports${fresh ? `<span class="count">${fresh}</span>` : ''}</button></div>
+      <div id="body">${inner}</div></div>`;
+    $('#rf').onclick = load; $('#lo').onclick = logout;
+    $$('.tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.t; render(); }));
+  }
+  function render() { renderShell(''); tab === 'events' ? renderEvents() : renderReports(); }
+
+  function renderEvents() {
+    const list = events.filter((e) => evFilter === 'all' || e.status === evFilter);
+    $('#body').innerHTML = `<div class="pills">${['pending', 'changes', 'approved', 'declined', 'all'].map((f) => `<button data-f="${f}" class="${evFilter === f ? 'on' : ''}">${f === 'all' ? 'All' : EV[f]} (${f === 'all' ? events.length : events.filter((e) => e.status === f).length})</button>`).join('')}</div>
+      ${list.length ? `<div class="grid">${list.map((e) => `<div class="card" data-id="${e.id}">
+        <div class="top"><img src="/assets/icons/${CAT_ICON[e.cat] || 'event'}.png" alt=""><div class="sp"><h3>${esc(e.title)}</h3><div class="note-in">${esc(CATS[e.cat] || e.cat)} · submitted ${ago(e.submittedAt)}</div></div><span class="status s-${e.status}">${EV[e.status]}</span></div>
+        <dl class="meta"><dt>When</dt><dd>${fmtDate(e.date)}, ${fmtTime(e.start)} – ${fmtTime(e.end)}</dd>
+          <dt>Venue</dt><dd>${esc(e.place)}</dd><dt>Address</dt><dd>${esc(e.addr)} · <a href="${mapLink(e.lat, e.lng)}" target="_blank" rel="noopener">map</a></dd>
+          <dt>Organizer</dt><dd>${esc(e.organizer)}</dd><dt>Contact</dt><dd>${esc(e.contact)}</dd>
+          <dt>Attendance</dt><dd>${esc(e.expected)}</dd><dt>Cost</dt><dd>${esc(e.cost)}</dd></dl>
+        <div class="desc">${esc(e.desc)}</div>
+        ${e.reviewNote ? `<div class="note-in">Last note: ${esc(e.reviewNote)}</div>` : ''}
+        <textarea placeholder="Note to the organizer (shown to them in the app)"></textarea>
+        <div class="acts"><button class="btn green" data-a="approve">Approve</button><button class="btn blue" data-a="changes">Request changes</button><button class="btn grey" data-a="decline">Decline</button><span style="flex:1"></span><button class="btn link" data-a="delete">Delete</button></div>
+      </div>`).join('')}</div>` : '<div class="empty">No event requests here.</div>'}`;
+    $$('.pills button').forEach((b) => (b.onclick = () => { evFilter = b.dataset.f; render(); }));
+    $$('.card [data-a]').forEach((b) => (b.onclick = async () => {
+      const card = b.closest('.card'), id = card.dataset.id, action = b.dataset.a;
+      if (action === 'delete' && !confirm('Delete this event request permanently?')) return;
+      if ((action === 'changes' || action === 'decline') && !$('textarea', card).value.trim() && !confirm('Send without a note explaining why?')) return;
+      $$('button', card).forEach((x) => (x.disabled = true));
+      try {
+        const out = await api('', { kind: 'event', id, action, note: $('textarea', card).value });
+        if (action === 'delete') events = events.filter((e) => e.id !== id); else events = events.map((e) => (e.id === id ? out : e));
+        render();
+      } catch (e) { alert(e.message); $$('button', card).forEach((x) => (x.disabled = false)); }
+    }));
+  }
+
+  function renderReports() {
+    const open = (r) => !['Resolved', 'Closed'].includes(r.status);
+    const list = reports.filter((r) => (repFilter === 'all' || (repFilter === 'open' ? open(r) : !open(r))) && (!repType || r.type === repType));
+    $('#body').innerHTML = `<div class="pills">${[['open', 'Open'], ['done', 'Resolved / closed'], ['all', 'All']].map(([f, l]) => `<button data-f="${f}" class="${repFilter === f ? 'on' : ''}">${l}</button>`).join('')}
+      <select id="tf"><option value="">All types</option>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${repType === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
+      ${list.length ? `<div class="grid">${list.map((r) => { const t = TYPES[r.type] || TYPES.other; const ans = Object.entries(r.answers || {}).filter(([, v]) => (Array.isArray(v) ? v.length : v));
+        const urgent = (r.type === 'overdose' && ['No', 'Not sure'].includes(r.answers?.awake)) || r.when === 'Happening now';
+        return `<div class="card" data-id="${r.id}">
+        <div class="top"><img src="/assets/icons/${t[1]}.png" alt=""><div class="sp"><h3>${esc(t[0])}</h3><div class="note-in">${esc(r.ref)} · ${ago(r.ts)}${r.area ? ' · ' + esc(r.area.replace(/-/g, ' ')) : ''}</div></div><span class="status s-${r.status}">${esc(r.status)}</span></div>
+        ${urgent ? '<div class="flag">⚠ Flagged as urgent by the reporter</div>' : ''}
+        <dl class="meta"><dt>When</dt><dd>${esc(r.when)}</dd><dt>Location</dt><dd>${esc(r.addr)} · <a href="${mapLink(r.lat, r.lng)}" target="_blank" rel="noopener">map</a></dd>
+          ${ans.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(', ') : v)}</dd>`).join('')}
+          <dt>Reporter</dt><dd>${r.anon ? 'Anonymous' : esc([r.name, r.phone].filter(Boolean).join(' · '))}</dd></dl>
+        ${r.note ? `<div class="desc">${esc(r.note)}</div>` : ''}
+        ${r.hasPhoto ? `<div class="photo"><button class="btn" data-photo>Show photo</button></div>` : ''}
+        <div class="acts"><select>${RS.map((s) => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <textarea placeholder="Note to the reporter (optional, shown in their app)">${esc(r.statusNote || '')}</textarea>
+        <div class="acts"><button class="btn green" data-save>Update status</button><span style="flex:1"></span><button class="btn link" data-del>Delete</button></div>
+      </div>`; }).join('')}</div>` : '<div class="empty">No reports here.</div>'}`;
+    $$('.pills button').forEach((b) => (b.onclick = () => { repFilter = b.dataset.f; render(); }));
+    $('#tf').onchange = (e) => { repType = e.target.value; render(); };
+    $$('[data-photo]').forEach((b) => (b.onclick = async () => {
+      const id = b.closest('.card').dataset.id; b.disabled = true; b.textContent = 'Loading…';
+      const r = await fetch('/api/staff?photo=' + id, { headers: { 'x-staff-key': key } });
+      if (!r.ok) { b.textContent = 'Photo unavailable'; return; }
+      b.parentElement.innerHTML = `<img src="${URL.createObjectURL(await r.blob())}" alt="Report photo">`;
+    }));
+    $$('[data-save]').forEach((b) => (b.onclick = async () => {
+      const card = b.closest('.card'), id = card.dataset.id; b.disabled = true;
+      try { const out = await api('', { kind: 'report', id, status: $('select', card).value, note: $('textarea', card).value }); reports = reports.map((r) => (r.id === id ? out : r)); render(); }
+      catch (e) { alert(e.message); b.disabled = false; }
+    }));
+    $$('[data-del]').forEach((b) => (b.onclick = async () => {
+      const id = b.closest('.card').dataset.id;
+      if (!confirm('Delete this report permanently? It will also be removed from the area statistics.')) return;
+      try { await api('', { kind: 'report', id, action: 'delete' }); reports = reports.filter((r) => r.id !== id); render(); } catch (e) { alert(e.message); }
+    }));
+  }
+
+  key ? load() : renderLogin();
+})();
+</script>
+</body>
+</html>

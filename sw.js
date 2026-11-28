@@ -1,7 +1,7 @@
 /* Richmond Explore service worker: offline app shell + cached map tiles */
-const VERSION = 'rx-v3';
+const VERSION = 'rx-v4';
 const SHELL = [
-  '/', '/index.html', '/css/app.css', '/js/app.js', '/js/data.js',
+  '/', '/index.html', '/css/app.css', '/js/app.js', '/js/data.js', '/js/areas.js',
   '/vendor/maplibre-gl.js', '/vendor/maplibre-gl.css', '/manifest.webmanifest',
   '/assets/richmond-logo.png', '/assets/apple-touch-icon.png', '/assets/icon-192.png'
 ];
@@ -37,6 +37,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.hostname.includes('nominatim')) return; // always live
+  if (url.origin === location.origin && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/staff'))) return; // never cache API or staff portal
 
   // same-origin + fonts: stale-while-revalidate
   if (url.origin === location.origin || url.hostname.includes('fonts.g')) {

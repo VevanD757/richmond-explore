@@ -24,7 +24,7 @@ RX.CATS = [
   { id: 'arts', label: 'Arts', icon: 'arts', word: 'Arts & Culture' },
   { id: 'outdoors', label: 'Outdoors', icon: 'park', word: 'Outdoors' },
   { id: 'seniors', label: 'Seniors', icon: 'heart', word: 'Seniors' },
-  { id: 'reports', label: 'Reports' }
+  { id: 'safety', label: 'Safety' }
 ];
 
 /* d = days from today, s/e = start/end time ("anytime" items are always live) */
@@ -217,58 +217,52 @@ RX.FRIENDS = [
   { p: 10, lat: 49.1820, lng: -123.1318, note: 'is on the Dumpling Trail' }
 ];
 
-/* Report types — the quick-report grid */
+/* Report types. Each has required questions that must be answered before a report can be sent. */
+RX.WHEN = ['Happening now', 'Within the last hour', 'Earlier today', 'Yesterday or earlier'];
 RX.REPORT_TYPES = [
-  { id: 'overdose', label: 'Overdose / Drug Use', icon: 'syringe', color: '#ef4444',
-    tags: ['Person unresponsive', 'Public drug use', 'Drug dealing', 'Person in distress'] },
-  { id: 'needles', label: 'Needles / Drug Debris', icon: 'pill', color: '#f97316',
-    tags: ['1–2 needles', 'Many needles', 'Near school / playground', 'Paraphernalia'] },
-  { id: 'suspicious', label: 'Suspicious Activity', icon: 'eyes', color: '#f59e0b',
-    tags: ['Happening now', 'Vehicle involved', 'Break-in attempt', 'Loitering'] },
-  { id: 'vandalism', label: 'Vandalism / Graffiti', icon: 'warning', color: '#eab308',
-    tags: ['Graffiti', 'Broken property', 'Bus shelter', 'Park equipment'] },
-  { id: 'dumping', label: 'Illegal Dumping', icon: 'dumping', color: '#84cc16',
-    tags: ['Furniture', 'Mattress', 'Garbage bags', 'Hazardous items'] },
-  { id: 'road', label: 'Road / Sidewalk Hazard', icon: 'construction', color: '#06b6d4',
-    tags: ['Pothole', 'Sidewalk damage', 'Debris on road', 'Flooding'] },
-  { id: 'light', label: 'Streetlight Out', icon: 'light', color: '#3b82f6',
-    tags: ['Completely out', 'Flickering', 'Damaged pole'] },
-  { id: 'noise', label: 'Noise', icon: 'noise', color: '#8b5cf6',
-    tags: ['Construction', 'Music / party', 'Vehicle', 'Ongoing'] },
-  { id: 'animal', label: 'Animal Issue', icon: 'dog', color: '#a16207',
-    tags: ['Injured animal', 'Dead animal', 'Off-leash dog', 'Wildlife'] },
-  { id: 'other', label: 'Something Else', icon: 'megaphone', color: '#64748b', tags: [] }
+  { id: 'overdose', label: 'Overdose / Drug Use', icon: 'syringe', color: '#ef4444', questions: [
+    { id: 'awake', q: 'Is the person awake and responding?', opts: ['Yes', 'No', 'Not sure', 'No one in distress'], required: true },
+    { id: 'people', q: 'How many people are involved?', opts: ['1', '2', '3 or more'], required: true },
+    { id: 'seen', q: 'What did you see?', opts: ['Public drug use', 'Drug dealing', 'Person in distress', 'Drug paraphernalia'], multi: true }
+  ] },
+  { id: 'needles', label: 'Needles / Drug Debris', icon: 'pill', color: '#f97316', questions: [
+    { id: 'count', q: 'How many items?', opts: ['1–2', '3–10', 'More than 10'], required: true },
+    { id: 'where', q: 'Where are they?', opts: ['Park / playground', 'Sidewalk / street', 'School area', 'Transit stop', 'Private property', 'Other'], required: true }
+  ] },
+  { id: 'suspicious', label: 'Suspicious Activity', icon: 'eyes', color: '#f59e0b', questions: [
+    { id: 'now', q: 'Is it still happening?', opts: ['Yes, right now', 'No, it already happened'], required: true },
+    { id: 'what', q: 'What best describes it?', opts: ['Break-in attempt', 'Possible theft', 'Someone loitering', 'Vehicle involved', 'Other'], multi: true, required: true }
+  ] },
+  { id: 'vandalism', label: 'Vandalism / Graffiti', icon: 'warning', color: '#eab308', questions: [
+    { id: 'what', q: 'What was damaged?', opts: ['Graffiti', 'Bus shelter', 'Park equipment', 'Street sign', 'Building / wall', 'Vehicle', 'Other'], required: true },
+    { id: 'hateful', q: 'Is it offensive or hateful?', opts: ['Yes', 'No'] }
+  ] },
+  { id: 'dumping', label: 'Illegal Dumping', icon: 'dumping', color: '#84cc16', questions: [
+    { id: 'what', q: 'What was dumped?', opts: ['Furniture', 'Mattress', 'Garbage bags', 'Appliances', 'Construction waste', 'Hazardous items'], multi: true, required: true },
+    { id: 'size', q: 'How much is there?', opts: ['Small (fits in a car)', 'Medium (pickup load)', 'Large (more than a truck)'], required: true }
+  ] },
+  { id: 'road', label: 'Road / Sidewalk Hazard', icon: 'construction', color: '#06b6d4', questions: [
+    { id: 'issue', q: 'What is the problem?', opts: ['Pothole', 'Sidewalk damage', 'Debris on road', 'Flooding', 'Sign down', 'Traffic signal problem'], required: true },
+    { id: 'blocking', q: 'Is it blocking traffic or a sidewalk?', opts: ['Yes', 'No'], required: true }
+  ] },
+  { id: 'light', label: 'Streetlight Out', icon: 'light', color: '#3b82f6', questions: [
+    { id: 'problem', q: 'What is wrong?', opts: ['Completely out', 'Flickering', 'Damaged pole', 'On during the day'], required: true },
+    { id: 'howmany', q: 'How many lights?', opts: ['One light', 'Several in a row'] }
+  ] },
+  { id: 'noise', label: 'Noise', icon: 'noise', color: '#8b5cf6', questions: [
+    { id: 'source', q: 'Where is the noise from?', opts: ['Construction', 'Music / party', 'Vehicle', 'Industrial', 'Animal', 'Other'], required: true },
+    { id: 'ongoing', q: 'Is it still going on?', opts: ['Yes, still happening', 'No, it stopped'], required: true }
+  ] },
+  { id: 'animal', label: 'Animal Issue', icon: 'dog', color: '#a16207', questions: [
+    { id: 'issue', q: 'What is the issue?', opts: ['Injured animal', 'Dead animal', 'Off-leash / aggressive dog', 'Wildlife', 'Lost pet'], required: true },
+    { id: 'danger', q: 'Is anyone in danger?', opts: ['Yes', 'No', 'Not sure'], required: true }
+  ] },
+  { id: 'other', label: 'Something Else', icon: 'megaphone', color: '#64748b', questions: [] }
 ];
 
-/* Community reports already on the map (minutes ago) */
-RX.SAMPLE_REPORTS = [
-  { type: 'needles', lat: 49.1672, lng: -123.1361, addr: '6551 No. 3 Rd (near Brighouse Station)', ago: 18, status: 'Received', tags: ['1–2 needles'] },
-  { type: 'overdose', lat: 49.1689, lng: -123.1398, addr: 'Minoru Blvd & Westminster Hwy', ago: 42, status: 'Responded', tags: ['Person in distress'] },
-  { type: 'dumping', lat: 49.1545, lng: -123.1290, addr: '8000 block Blundell Rd', ago: 95, status: 'In progress', tags: ['Mattress'] },
-  { type: 'vandalism', lat: 49.1752, lng: -123.1372, addr: 'Lansdowne Station bus shelter', ago: 130, status: 'In progress', tags: ['Graffiti', 'Bus shelter'] },
-  { type: 'light', lat: 49.1600, lng: -123.1545, addr: 'Granville Ave & No. 2 Rd', ago: 210, status: 'Received', tags: ['Completely out'] },
-  { type: 'road', lat: 49.1412, lng: -123.1360, addr: 'Williams Rd & No. 3 Rd', ago: 300, status: 'Scheduled', tags: ['Pothole'] },
-  { type: 'suspicious', lat: 49.1268, lng: -123.1795, addr: 'Bayview St parking lot, Steveston', ago: 25, status: 'Received', tags: ['Vehicle involved'] },
-  { type: 'needles', lat: 49.1650, lng: -123.1440, addr: 'Minoru Park — playground', ago: 380, status: 'Resolved', tags: ['Near school / playground'] },
-  { type: 'dumping', lat: 49.1860, lng: -123.0960, addr: 'Cambie Rd & No. 5 Rd', ago: 520, status: 'Resolved', tags: ['Garbage bags'] },
-  { type: 'noise', lat: 49.1815, lng: -123.1335, addr: 'Alexandra Rd', ago: 60, status: 'Received', tags: ['Music / party'] },
-  { type: 'animal', lat: 49.1705, lng: -123.1940, addr: 'Terra Nova Rural Park', ago: 160, status: 'In progress', tags: ['Injured animal'] },
-  { type: 'road', lat: 49.1755, lng: -123.1150, addr: 'Alderbridge Way & Garden City Rd', ago: 720, status: 'Resolved', tags: ['Debris on road'] },
-  { type: 'vandalism', lat: 49.1305, lng: -123.1690, addr: 'Steveston Hwy & No. 1 Rd', ago: 900, status: 'Scheduled', tags: ['Broken property'] },
-  { type: 'overdose', lat: 49.1940, lng: -123.1270, addr: 'Bridgeport Station', ago: 240, status: 'Responded', tags: ['Public drug use'] },
-  { type: 'light', lat: 49.1500, lng: -123.0915, addr: 'Francis Rd & No. 5 Rd', ago: 1440, status: 'Resolved', tags: ['Flickering'] },
-  { type: 'needles', lat: 49.1832, lng: -123.1352, addr: 'Cambie Rd & No. 3 Rd lane', ago: 75, status: 'In progress', tags: ['Paraphernalia'] },
-  { type: 'suspicious', lat: 49.1580, lng: -123.1225, addr: 'Garden City Rd & Blundell Rd', ago: 410, status: 'Resolved', tags: ['Loitering'] },
-  { type: 'dumping', lat: 49.1340, lng: -123.0975, addr: 'Steveston Hwy & No. 5 Rd', ago: 1100, status: 'In progress', tags: ['Furniture'] },
-  { type: 'road', lat: 49.1660, lng: -123.1720, addr: 'Granville Ave & No. 1 Rd', ago: 55, status: 'Received', tags: ['Flooding'] },
-  { type: 'other', lat: 49.1720, lng: -123.1500, addr: 'Hollybridge Way', ago: 330, status: 'Received', tags: [] }
-];
-
-/* My reports (pre-populated history) */
-RX.MY_SAMPLE_REPORTS = [
-  { type: 'vandalism', lat: 49.1690, lng: -123.1380, addr: 'Richmond Centre bus loop', ago: 2880, status: 'Resolved', tags: ['Graffiti'], ref: 'RMD-4821', mine: true },
-  { type: 'light', lat: 49.1630, lng: -123.1330, addr: 'Granville Ave & Buswell St', ago: 1500, status: 'In progress', tags: ['Completely out'], ref: 'RMD-5307', mine: true }
-];
+/* Categories people can pick when submitting an event for City review */
+RX.EVENT_CATS = ['events', 'volunteer', 'youth', 'sports', 'arts', 'outdoors', 'seniors'];
+RX.EVENT_SIZES = ['Under 25', '25–100', '100–500', '500+'];
 
 RX.CONTACTS = [
   { label: 'Emergency — Police, Fire, Ambulance', num: '911', icon: 'sos', urgent: true },

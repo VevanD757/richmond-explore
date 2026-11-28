@@ -1,0 +1,10 @@
+{
+  "name": "richmond-explore",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Richmond, BC community map: opportunities, private safety reporting, and City-reviewed events",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
