@@ -671,7 +671,7 @@
     const p = $('#panel-activity'); const notifs = notifications(); const unread = unreadCount();
     const reportItem = (r) => { const t = typeOf(r.type); const s = reportStatus(r); return `<button class="item" data-ref="${esc(r.ref || r.id)}"><div class="ic"><img src="${IC(t.icon)}" alt=""></div><div class="tx"><b>${esc(t.label)}</b><small>${esc(r.addr)}</small><small>${ago(r.ts)}${r.ref ? ' · ' + esc(r.ref) : ''}</small></div><div class="rt"><span class="status ${s}">${s}</span></div></button>`; };
     let body = '';
-    if (actSeg === 'updates') body = `<div class="list">${notifs.map((n, i) => `<button class="item" data-n="${i}">${n.av ? `<img class="av-sm" src="${n.av}" alt="">` : `<div class="ic" style="width:40px;height:40px;border-radius:12px"><img src="${n.icon}" alt="" style="width:28px;height:28px"></div>`}<div class="tx"><b style="font-weight:600">${n.text}</b><small>${esc(n.sub || '')} · ${ago(n.ts)}</small></div>${i < unread ? '<span class="unread"></span>' : ''}</button>`).join('')}</div>`;
+    if (actSeg === 'updates') body = `<div class="list">${notifs.map((n, i) => `<button class="item" data-n="${i}">${n.av ? `<img class="av-sm" src="${n.av}" alt="">` : `<div class="ic" style="width:40px;height:40px;border-radius:12px"><img src="${n.icon}" alt="" style="width:28px;height:28px"></div>`}<div class="tx"><span class="nt">${n.text}</span><small>${esc(n.sub || '')} · ${ago(n.ts)}</small></div>${i < unread ? '<span class="unread"></span>' : ''}</button>`).join('')}</div>`;
     else if (actSeg === 'mine') body = `<button class="btn red block" id="aNew" style="margin-bottom:12px">${I.plus}New quick report</button><div class="list">${st.myReports.map(reportItem).join('') || '<div class="empty">No reports yet</div>'}</div>`;
     else body = `<div class="list">${communityReports.slice().sort((a, b) => b.ts - a.ts).map(reportItem).join('')}</div>`;
     p.innerHTML = `<div class="p-title"><h1>Activity</h1><img class="logo" src="/assets/richmond-logo.png" alt="City of Richmond"></div>
@@ -746,6 +746,23 @@
     $('#pFriends').onchange = (e) => { st.layers.friends = e.target.checked; save(); renderMarkers(); };
     $('#pReset').onclick = () => { if (confirm('Reset your progress and reports on this device?')) { localStorage.removeItem(KEY); location.reload(); } };
   }
+
+  /* iOS home-screen apps can report a viewport shorter than the screen, leaving a dead strip
+     at the bottom. Measure the gap and stretch full-screen layers over it. */
+  function fixViewport() {
+    const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    let dead = 0;
+    if (standalone && isIOS) {
+      const portrait = innerHeight > innerWidth;
+      const screenH = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+      dead = Math.max(0, Math.min(80, screenH - innerHeight));
+    }
+    document.documentElement.style.setProperty('--dead', dead + 'px');
+    map.resize();
+  }
+  fixViewport();
+  addEventListener('resize', () => setTimeout(fixViewport, 100));
+  addEventListener('orientationchange', () => setTimeout(fixViewport, 300));
 
   /* ---------------- boot ---------------- */
   if (st.readNotifs == null) { st.readNotifs = Math.max(0, notifications().length - 3); save(); }
