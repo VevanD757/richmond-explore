@@ -10,7 +10,7 @@
   const DEFAULT_CENTER = { lat: 49.1632, lng: -123.1352 };
   const BOUNDS = { s: 49.08, n: 49.24, w: -123.26, e: -122.94 };
   const inRichmond = (lat, lng) => lat > BOUNDS.s && lat < BOUNDS.n && lng > BOUNDS.w && lng < BOUNDS.e;
-  const CAT_ICON = { events: 'event', volunteer: 'volunteer', youth: 'learn', sports: 'sports', arts: 'arts', outdoors: 'park', seniors: 'heart', quest: 'target', jobs: 'job' };
+  const CAT_ICON = { events: 'event', study: 'library', volunteer: 'volunteer', youth: 'learn', sports: 'sports', arts: 'arts', outdoors: 'park', seniors: 'heart', quest: 'target', jobs: 'job' };
 
   /* ---------------- icons ---------------- */
   const S = (p) => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
@@ -90,8 +90,15 @@
   const daysUntil = (iso) => { const [y, m, d] = iso.split('-').map(Number); const t = new Date(); return Math.round((new Date(y, m - 1, d) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 86400000); };
   const fmtDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }); };
   const isLive = (o) => { if (o.anytime) return true; if (o.d !== 0 || o.cat === 'jobs') return false; const n = new Date(); const now = n.getHours() * 60 + n.getMinutes(); return now >= toMin(o.s) && now <= toMin(o.e); };
+  const WDN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  // weekly events (wd = weekday) always point at their next session
+  function normalizeOpps() {
+    const n = new Date(), wdNow = n.getDay(), mins = n.getHours() * 60 + n.getMinutes();
+    for (const o of RX.OPPS) if (o.wd != null) { let d = (o.wd - wdNow + 7) % 7; if (d === 0 && mins > toMin(o.e)) d = 7; o.d = d; }
+  }
   const whenText = (o) => {
     if (o.anytime) return 'Open anytime · self-guided';
+    if (o.wd != null && o.cat !== 'jobs') return `Every ${WDN[o.wd]} · ${fmtTime(o.s)} – ${fmtTime(o.e)}${o.d === 0 ? ' · today' : o.d === 1 ? ' · tomorrow' : ''}`;
     if (o.cat === 'jobs') return `${o.dateLabel || 'Apply by'} ${dayLabel(o.d)}`;
     return `${dayLabel(o.d)} · ${fmtTime(o.s)} – ${o.e === '23:59' ? 'late' : fmtTime(o.e)}`;
   };
@@ -182,7 +189,7 @@
   const style = {
     version: 8,
     sources: {
-      sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Imagery © Esri, Maxar, Earthstar Geographics' },
+      sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Imagery © Esri, Maxar, Earthstar Geographics · Places © OpenStreetMap contributors' },
       labels: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 },
       roads: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 }
     },
@@ -296,7 +303,7 @@
   let markers = [];
   const addMarker = (el, lng, lat, anchor = 'bottom') => { const m = new maplibregl.Marker({ element: el, anchor }).setLngLat([lng, lat]).addTo(map); markers.push(m); return m; };
   const elx = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; };
-  const stackHTML = (idxs, more) => `<div class="stack">${idxs.map((i) => `<img src="${AV(i)}" alt="">`).join('')}${more > 0 ? `<span class="more">+${more}</span>` : ''}</div>`;
+  const stackHTML = (idxs, more) => `<div class="stack">${idxs.map((i) => `<img src="${AV(i)}" alt="">`).join('')}${more > 0 ? `<span class="more">+${more > 99 ? '99' : more}</span>` : ''}</div>`;
 
   function oppMarker(o, mode) {
     const live = isLive(o) && !o.anytime;
@@ -334,7 +341,7 @@
     const opps = visibleOpps().slice().sort((a, b) => b.lat - a.lat);
     const callouts = z >= 12.8 ? opps.filter((o) => o.featured) : [];
     const rest = opps.filter((o) => !callouts.includes(o));
-    const R = z < 13.3 ? 84 : z < 16 ? 92 : 0, clusters = [];
+    const R = z < 13.3 ? 96 : z < 16 ? 104 : z < 17 ? 60 : 0, clusters = [];
     for (const o of rest) {
       const p = map.project([o.lng, o.lat]);
       const c = R && clusters.find((c) => Math.hypot(c.x - p.x, c.y - p.y) < R);
@@ -345,7 +352,7 @@
       const lat = c.items.reduce((s, o) => s + o.lat, 0) / c.items.length, lng = c.items.reduce((s, o) => s + o.lng, 0) / c.items.length;
       const avs = [...new Set(c.items.filter((o) => !o.community).map((o) => o.by))].slice(0, 3);
       const people = c.items.reduce((s, o) => s + o.going, 0);
-      const el = elx(`<div class="mk mk-cluster">${c.items.length >= 3 && avs.length ? `<div class="stack-wrap glass">${stackHTML(avs, people - avs.length)}</div>` : ''}<div class="num">${c.items.length}</div><div class="tri"></div></div>`);
+      const el = elx(`<div class="mk mk-cluster">${c.items.length >= 5 && avs.length ? `<div class="stack-wrap glass">${stackHTML(avs, people - avs.length)}</div>` : ''}<div class="num">${c.items.length}</div><div class="tri"></div></div>`);
       el.onclick = (e) => { e.stopPropagation(); const b = new maplibregl.LngLatBounds(); c.items.forEach((o) => b.extend([o.lng, o.lat])); map.fitBounds(b, { padding: { top: 160, bottom: 160, left: 80, right: 80 }, maxZoom: 16.6, duration: 800, pitch: map.getPitch(), bearing: map.getBearing() }); };
       addMarker(el, lng, lat);
     }
@@ -408,7 +415,7 @@
   function primaryLabel(o) {
     if (st.completed[o.id]) return ['Completed', 'joined', I.check];
     if (st.joined[o.id]) return [o.cat === 'jobs' ? 'Application sent' : `Check in · +${o.xp} XP`, 'joined', I.check];
-    const l = { quest: 'Start Challenge', jobs: 'Apply Now', volunteer: 'Sign Up to Volunteer', events: 'I’m Going', youth: 'Join Program', sports: 'Join In', arts: 'I’m Going', outdoors: 'Join Activity', seniors: 'Join' }[o.cat] || 'Join';
+    const l = { study: 'Join Study Group', quest: 'Start Challenge', jobs: 'Apply Now', volunteer: 'Sign Up to Volunteer', events: 'I’m Going', youth: 'Join Program', sports: 'Join In', arts: 'I’m Going', outdoors: 'Join Activity', seniors: 'Join' }[o.cat] || 'Join';
     return [l, '', `<span class="play">${I.play}</span>`];
   }
   function openDetail(o, { fly = true } = {}) {
@@ -1042,7 +1049,7 @@
       <div class="box"><div class="row"><span class="l"><img src="/assets/apple-touch-icon.png" alt="" style="border-radius:7px">${installHint}</span></div></div>
       <div class="h-sec"><span>Important numbers</span></div>
       <div class="box">${RX.CONTACTS.map((c) => `<a class="row" href="tel:${c.num.replace(/\D/g, '')}"><span class="l"><img src="${IC(c.icon)}" alt="">${esc(c.label)}</span><span class="num" ${c.urgent ? 'style="color:var(--red)"' : ''}>${c.num}</span></a>`).join('')}</div>
-      <div class="about"><img src="/assets/richmond-logo.png" alt="City of Richmond">Richmond Explore is a community prototype for Richmond, BC. Reports go privately to City staff and are never shown to other users — the map only shows neighbourhood safety scores. Community events are published only after City review. Built-in listings and people are sample data. In an emergency always call 911.<br><br><a href="/staff" style="color:var(--muted);font-weight:700">City staff portal →</a><br><br><button class="btn ghost" id="pReset">${I.trash}Reset app data</button></div>`;
+      <div class="about"><img src="/assets/richmond-logo.png" alt="City of Richmond">Richmond Explore is a community prototype for Richmond, BC. Reports go privately to City staff and are never shown to other users — the map only shows neighbourhood safety scores. Community events are published only after City review. Built-in listings and people are sample data placed at real Richmond locations (places © OpenStreetMap contributors). In an emergency always call 911.<br><br><a href="/staff" style="color:var(--muted);font-weight:700">City staff portal →</a><br><br><button class="btn ghost" id="pReset">${I.trash}Reset app data</button></div>`;
     $('#pName').onchange = (e) => { st.name = e.target.value.trim() || 'Explorer'; save(); };
     $('#pAnon').onchange = (e) => { st.anon = e.target.checked; save(); };
     $('#pTilt').onchange = (e) => { st.tilt = e.target.checked; save(); map.easeTo({ pitch: st.tilt ? 54 : 0, duration: 0 }); };
@@ -1073,9 +1080,10 @@
   addEventListener('orientationchange', () => setTimeout(fixViewport, 300));
 
   /* ---------------- boot ---------------- */
+  normalizeOpps();
   renderChips(); updateBadge();
   loadSafety(); loadEvents(); refreshMine();
-  setInterval(() => { renderChips(); updateBadge(); }, 60000);
+  setInterval(() => { normalizeOpps(); renderChips(); updateBadge(); }, 60000);
   setInterval(refreshMine, 5 * 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshMine(); loadEvents(); } });
   window.addEventListener('hashchange', openFromHash);

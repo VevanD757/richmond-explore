@@ -1,7 +1,7 @@
 /* Richmond Explore service worker: offline app shell + cached map tiles */
-const VERSION = 'rx-v4';
+const VERSION = 'rx-v6';
 const SHELL = [
-  '/', '/index.html', '/css/app.css', '/js/app.js', '/js/data.js', '/js/areas.js',
+  '/', '/index.html', '/css/app.css', '/js/app.js', '/js/data.js', '/js/places-data.js', '/js/areas.js',
   '/vendor/maplibre-gl.js', '/vendor/maplibre-gl.css', '/manifest.webmanifest',
   '/assets/richmond-logo.png', '/assets/apple-touch-icon.png', '/assets/icon-192.png'
 ];

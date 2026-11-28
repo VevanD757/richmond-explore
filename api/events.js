@@ -3,7 +3,7 @@
    POST /api/events          submit an event request for City review (not public until approved) */
 const L = require('./_lib');
 
-const CATS = ['events', 'volunteer', 'youth', 'sports', 'arts', 'outdoors', 'seniors'];
+const CATS = ['events', 'study', 'volunteer', 'youth', 'sports', 'arts', 'outdoors', 'seniors'];
 const SIZES = ['Under 25', '25–100', '100–500', '500+'];
 const PUBLIC = ['id', 'title', 'cat', 'date', 'start', 'end', 'place', 'addr', 'lat', 'lng', 'desc', 'organizer', 'cost', 'expected', 'approvedAt'];
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));

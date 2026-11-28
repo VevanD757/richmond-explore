@@ -70,8 +70,8 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TYPES = { overdose: ['Overdose / Drug Use', 'syringe'], needles: ['Needles / Drug Debris', 'pill'], suspicious: ['Suspicious Activity', 'eyes'], vandalism: ['Vandalism / Graffiti', 'warning'], dumping: ['Illegal Dumping', 'dumping'], road: ['Road / Sidewalk Hazard', 'construction'], light: ['Streetlight Out', 'light'], noise: ['Noise', 'noise'], animal: ['Animal Issue', 'dog'], other: ['Something Else', 'megaphone'] };
-  const CATS = { events: 'Community event', volunteer: 'Volunteer', youth: 'Youth', sports: 'Sports', arts: 'Arts & culture', outdoors: 'Outdoors', seniors: 'Seniors' };
-  const CAT_ICON = { events: 'event', volunteer: 'volunteer', youth: 'learn', sports: 'sports', arts: 'arts', outdoors: 'park', seniors: 'heart' };
+  const CATS = { events: 'Community event', study: 'Study group', volunteer: 'Volunteer', youth: 'Youth', sports: 'Sports', arts: 'Arts & culture', outdoors: 'Outdoors', seniors: 'Seniors' };
+  const CAT_ICON = { events: 'event', study: 'library', volunteer: 'volunteer', youth: 'learn', sports: 'sports', arts: 'arts', outdoors: 'park', seniors: 'heart' };
   const EV = { pending: 'Pending review', approved: 'Approved', changes: 'Changes requested', declined: 'Declined' };
   const RS = ['Received', 'In review', 'In progress', 'Resolved', 'Closed'];
   const ago = (ts) => { const m = Math.round((Date.now() - ts) / 60000); if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 48) return h + ' hr ago'; return Math.round(h / 24) + ' days ago'; };
