@@ -269,7 +269,7 @@
     // featured items float as callouts; everything else clusters into green count pins when crowded
     const callouts = z >= 12.8 ? opps.filter((o) => o.featured) : [];
     const rest = opps.filter((o) => !callouts.includes(o));
-    const R = z < 13.3 ? 76 : z < 16 ? 66 : 0, clusters = [];
+    const R = z < 13.3 ? 84 : z < 16 ? 92 : 0, clusters = [];
     for (const o of rest) {
       const p = map.project([o.lng, o.lat]);
       const c = R && clusters.find((c) => Math.hypot(c.x - p.x, c.y - p.y) < R);
@@ -280,7 +280,7 @@
       const lat = c.items.reduce((s, o) => s + o.lat, 0) / c.items.length, lng = c.items.reduce((s, o) => s + o.lng, 0) / c.items.length;
       const avs = [...new Set(c.items.map((o) => o.by))].slice(0, 3);
       const people = c.items.reduce((s, o) => s + o.going, 0);
-      const el = elx(`<div class="mk mk-cluster"><div class="stack-wrap glass">${stackHTML(avs, people - avs.length)}</div><div class="num">${c.items.length}</div><div class="tri"></div></div>`);
+      const el = elx(`<div class="mk mk-cluster">${c.items.length >= 3 ? `<div class="stack-wrap glass">${stackHTML(avs, people - avs.length)}</div>` : ''}<div class="num">${c.items.length}</div><div class="tri"></div></div>`);
       el.onclick = (e) => { e.stopPropagation(); const b = new maplibregl.LngLatBounds(); c.items.forEach((o) => b.extend([o.lng, o.lat])); map.fitBounds(b, { padding: { top: 160, bottom: 160, left: 80, right: 80 }, maxZoom: 16.6, duration: 800, pitch: map.getPitch(), bearing: map.getBearing() }); };
       addMarker(el, lng, lat);
     }
@@ -295,8 +295,8 @@
     }
 
     // friends
-    if (st.layers.friends && z >= 12.8 && filter !== 'reports') {
-      for (const f of RX.FRIENDS) {
+    if (st.layers.friends && z >= 13.8 && filter !== 'reports') {
+      for (const f of RX.FRIENDS.filter((f, i) => i === 0 || z >= 15.6)) {
         const p = RX.PEOPLE[f.p];
         const el = elx(`<div class="mk mk-person"><div class="ptag">${esc(p.name)} nearby</div><div class="ring"><img src="${AV(f.p)}" alt=""></div><div class="mk-stem"></div></div>`);
         el.onclick = (e) => { e.stopPropagation(); toast(`${p.name} ${f.note} · ${fmtDist(dist(me, f))} away`); };
@@ -753,9 +753,16 @@
     const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
     let dead = 0;
     if (standalone && isIOS) {
+      // measure where fixed "bottom: 0" really lands, instead of trusting innerHeight
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;visibility:hidden';
+      document.body.appendChild(probe);
+      const fixedBottom = probe.getBoundingClientRect().bottom;
+      probe.remove();
       const portrait = innerHeight > innerWidth;
       const screenH = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-      dead = Math.max(0, Math.min(80, screenH - innerHeight));
+      const gap = screenH - fixedBottom;
+      dead = gap > 4 && gap < 90 ? Math.round(gap) : 0;
     }
     document.documentElement.style.setProperty('--dead', dead + 'px');
     map.resize();

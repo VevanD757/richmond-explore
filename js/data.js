@@ -37,7 +37,7 @@ RX.OPPS = [
     xp: 150, gold: 80, going: 41, by: 8, featured: true, zone: 300, beam: true,
     desc: 'Follow the boardwalk from the Gulf of Georgia Cannery to Britannia Shipyards and check in at 6 historic stops. Answer a quick question at each one to collect a heritage stamp. Finish all six to earn the Village Historian badge.' },
   { id: 'dumpling', cat: 'quest', icon: 'food', title: 'Dumpling Trail Taste Quest', place: 'Alexandra Rd "Food Street"', lat: 49.1815, lng: -123.1330, anytime: true,
-    xp: 100, gold: 50, going: 58, by: 1, featured: true,
+    xp: 100, gold: 50, going: 58, by: 1,
     desc: 'Richmond is famous for its Asian food scene. Try dumplings at any 4 participating restaurants along the trail, snap a photo of each, and rate your favourite. Bring friends — group check-ins earn bonus Gold.' },
   { id: 'dyke', cat: 'quest', icon: 'park', title: 'West Dyke Trail 10K Walk', place: 'West Dyke Trail', lat: 49.1520, lng: -123.1985, anytime: true,
     xp: 140, gold: 70, going: 19, by: 9,
@@ -115,7 +115,7 @@ RX.OPPS = [
     place: 'River Rock Show Theatre', lat: 49.1958, lng: -123.1268, d: 0, s: '19:30', e: '23:00', xp: 70, gold: 35, going: 5, by: 3, featured: true, venue: true,
     desc: 'An evening of local indie bands celebrating 20 years of live music in Richmond. All ages show until 9 PM, 19+ after. Doors at 7 PM.' },
   { id: 'nightmarket', cat: 'events', icon: 'ferris', title: 'Night Market: Food & Lights', place: 'Richmond Night Market, River Rd', lat: 49.1938, lng: -123.1240,
-    d: 0, s: '17:00', e: '23:59', xp: 80, gold: 40, going: 98, by: 1, featured: true,
+    d: 0, s: '17:00', e: '23:59', xp: 80, gold: 40, going: 98, by: 1,
     desc: 'Hundreds of food stalls, games and light installations. Check in at 3 food stalls to complete the mini-quest and earn bonus Gold.' },
   { id: 'farmers', cat: 'events', icon: 'garden', title: 'Steveston Farmers & Artisans Market', place: 'Steveston Community Centre', lat: 49.1275, lng: -123.1815,
     d: 2, s: '10:00', e: '15:00', xp: 50, gold: 25, going: 37, by: 14,
@@ -212,7 +212,7 @@ RX.OPPS = [
 
 /* Friends shown on the map ("Elizabeth nearby") */
 RX.FRIENDS = [
-  { p: 0, lat: 49.1650, lng: -123.1418, note: 'is doing Coffee Explorer' },
+  { p: 0, lat: 49.1662, lng: -123.1318, note: 'is doing Coffee Explorer' },
   { p: 4, lat: 49.1268, lng: -123.1800, note: 'is on the Heritage Trail Hunt' },
   { p: 10, lat: 49.1820, lng: -123.1318, note: 'is on the Dumpling Trail' }
 ];
