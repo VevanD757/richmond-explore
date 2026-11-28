@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <title>Richmond Explore</title>
+  <meta name="description" content="Find opportunities across Richmond, BC on a live satellite map, and report incidents in a few taps." />
+  <meta name="theme-color" content="#0b1a24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Richmond" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <!-- Splash -->
+  <div id="splash">
+    <img src="/assets/richmond-logo.png" alt="City of Richmond" />
+    <div class="splash-sub">Explore · Connect · Report</div>
+  </div>
+
+  <div id="map" aria-label="Satellite map of Richmond, BC"></div>
+  <div class="top-fade"></div>
+
+  <!-- Filter chips -->
+  <header class="topbar">
+    <div class="chips" id="chips" role="tablist"></div>
+    <button class="glass round menu-btn" id="menuBtn" aria-label="Filters and layers"></button>
+  </header>
+
+  <!-- Map controls -->
+  <div class="map-ctrls" id="mapCtrls">
+    <button class="glass-light round ctrl compass" id="compassBtn" aria-label="Reset north"><span class="compass-rose"><i></i><b>N</b></span></button>
+    <button class="glass round ctrl" id="locateBtn" aria-label="My location"></button>
+  </div>
+
+  <!-- Panels (Activity / Quests / Profile) -->
+  <section class="panel" id="panel-activity" aria-label="Activity"></section>
+  <section class="panel" id="panel-quests" aria-label="Quests"></section>
+  <section class="panel" id="panel-profile" aria-label="Profile"></section>
+
+  <!-- Opportunity detail sheet -->
+  <section class="sheet detail" id="detailSheet" aria-modal="true" role="dialog"></section>
+
+  <!-- Report detail mini sheet -->
+  <section class="sheet mini" id="reportInfoSheet" role="dialog"></section>
+
+  <!-- Quick report sheet -->
+  <section class="sheet report" id="reportSheet" role="dialog" aria-label="Quick report"></section>
+
+  <!-- Filters & layers sheet -->
+  <section class="sheet mini" id="menuSheet" role="dialog" aria-label="Filters and layers"></section>
+
+  <!-- Pick location mode -->
+  <div id="pickMode">
+    <div class="pick-pin"><img src="/assets/icons/pin.png" alt="" /></div>
+    <div class="pick-bar glass-light">
+      <div class="pick-addr" id="pickAddr">Move the map to the exact spot</div>
+      <div class="pick-actions">
+        <button class="btn ghost" id="pickCancel">Cancel</button>
+        <button class="btn green" id="pickConfirm">Use this location</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom navigation -->
+  <nav class="tabbar" id="tabbar">
+    <div class="tabs glass">
+      <button class="tab active" data-tab="explore"><span class="ti" data-i="explore"></span><span>Explore</span></button>
+      <button class="tab" data-tab="activity"><span class="ti" data-i="activity"></span><span>Activity</span><em class="badge" id="actBadge">3</em></button>
+      <button class="tab" data-tab="quests"><span class="ti" data-i="quests"></span><span>Quests</span></button>
+      <button class="tab" data-tab="profile"><span class="ti" data-i="profile"></span><span>Profile</span></button>
+    </div>
+    <button class="glass round plus" id="plusBtn" aria-label="Quick report"><span class="ti" data-i="plus"></span></button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <div id="toast"></div>
+
+  <script src="/vendor/maplibre-gl.js"></script>
+  <script src="/js/data.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
